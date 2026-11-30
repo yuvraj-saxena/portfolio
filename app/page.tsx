@@ -2,9 +2,10 @@ import { Nav } from "@/components/Nav";
 import { Opening } from "@/components/Opening";
 import { Placeholder } from "@/components/Placeholder";
 import { SectionShell } from "@/components/SectionShell";
+import { ProjectList } from "@/components/work/ProjectList";
 import {
   achievements, archive, categoryLabels, contact, contactLinks, experience,
-  profile, projects, skillChains, skillNodes,
+  profile, skillChains, skillNodes,
 } from "@/content";
 
 const skillCategories = (Object.keys(categoryLabels) as (keyof typeof categoryLabels)[]).filter(
@@ -65,38 +66,8 @@ export default function Home() {
             <p className="mt-4 font-mono text-meta uppercase text-ash">{ecell.stack.join(" · ")}</p>
           </article>
 
-          <ol className="mt-10 divide-y divide-graphite border-y border-graphite">
-            {projects.map((p) => (
-              <li key={p.id} className="reveal grid gap-4 py-6 md:grid-cols-12">
-                <p className="font-grotesk text-5xl font-black text-oxblood md:col-span-1">{p.index}</p>
-                <div className="md:col-span-6">
-                  <h3 className="font-grotesk text-2xl font-bold">{p.title}</h3>
-                  <p className="label mt-1">{p.category}</p>
-                  <p className="mt-3 text-paper/80">{p.summary}</p>
-                  <p className="mt-3 font-mono text-meta uppercase text-ash">{p.features.join(" · ")}</p>
-                </div>
-                <div className="md:col-span-5">
-                  <ul className="flex flex-wrap gap-2 font-mono text-meta uppercase">
-                    {p.stack.map((s) => <li key={s} className="border border-ash px-1.5">{s}</li>)}
-                    {p.metrics.map((m) => (
-                      <li key={m.label} className="bg-acid px-1.5 text-ink">{m.label}: {m.value}</li>
-                    ))}
-                    {p.evaluatedWith ? (
-                      <li className="border border-dashed border-ash px-1.5 text-ash">Evaluated with {p.evaluatedWith.join(", ")}</li>
-                    ) : null}
-                  </ul>
-                  {p.github ? (
-                    <a className="mt-4 inline-block font-mono text-meta uppercase underline underline-offset-4 hover:text-acid" href={p.github} target="_blank" rel="noreferrer">
-                      GitHub ↗
-                    </a>
-                  ) : (
-                    <Placeholder className="mt-4" what="GitHub repository URL" hint="Not supplied." />
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-          <Placeholder className="reveal mt-8" what="Phase 3" hint="Each project's custom visual treatment and detail view is still to come." />
+         <ProjectList />
+          <Placeholder className="reveal mt-8" what="Phase 3 in progress" hint="GlossAPI has its full treatment. The other four projects are next, pending approval." />
         </SectionShell>
 
         <SectionShell id="machinery" index="03" kicker="How it's wired" title="The Machinery">
