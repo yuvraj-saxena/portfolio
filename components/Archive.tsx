@@ -31,15 +31,6 @@ export function Archive() {
           <li key={a.id} className={`px-3 py-2 font-mono text-sm uppercase ${tag[i % tag.length]}`}>{a.title}</li>
         ))}
       </ul>
-
-      <h3 className="label reveal mt-14">Future entries</h3>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-        {future.map((a) => (
-          <li key={a.id} className="reveal">
-            <Placeholder what={`${a.title} · ${a.theme}`} hint={`${a.note}. Nothing is invented here.`} />
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
