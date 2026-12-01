@@ -2,15 +2,12 @@ import { Nav } from "@/components/Nav";
 import { Opening } from "@/components/Opening";
 import { Placeholder } from "@/components/Placeholder";
 import { SectionShell } from "@/components/SectionShell";
+import { SkillExplorer } from "@/components/machinery/SkillExplorer";
 import { ProjectList } from "@/components/work/ProjectList";
 import {
-  achievements, archive, categoryLabels, contact, contactLinks, experience,
-  profile, skillChains, skillNodes,
+  achievements, archive, contact, contactLinks, experience, profile,
 } from "@/content";
 
-const skillCategories = (Object.keys(categoryLabels) as (keyof typeof categoryLabels)[]).filter(
-  (c) => c !== "concept",
-);
 
 export default function Home() {
   const ecell = experience[0];
@@ -71,26 +68,9 @@ export default function Home() {
         </SectionShell>
 
         <SectionShell id="machinery" index="03" kicker="How it's wired" title="The Machinery">
-          <div className="grid gap-px bg-graphite sm:grid-cols-2 lg:grid-cols-4">
-            {skillCategories.map((c) => (
-              <div key={c} className="reveal bg-ink p-4">
-                <h3 className="label text-signal">{categoryLabels[c]}</h3>
-                <p className="mt-2 text-sm text-paper/80">
-                  {skillNodes.filter((n) => n.category === c).map((n) => n.label).join(", ")}
-                </p>
-              </div>
-            ))}
+          <div className="reveal">
+            <SkillExplorer />
           </div>
-          <h3 className="label reveal mt-10">Dependency chains</h3>
-          <ul className="mt-3 space-y-2 font-mono text-sm">
-            {skillChains.map((c) => (
-              <li key={c.id} className="reveal">
-                <span className="text-ash">{c.label}: </span>
-                {c.path.join(" → ")}
-              </li>
-            ))}
-          </ul>
-          <Placeholder className="reveal mt-8" what="Phase 4" hint="The explorable graph version of this map is still to come." />
         </SectionShell>
 
         <SectionShell id="archive" index="04" kicker="Beyond the code" title="The Archive">

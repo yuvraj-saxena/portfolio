@@ -1,18 +1,22 @@
 import { skillNodes, skillEdges, categoryLabels } from "../content";
 
 export type SimNode = {
+  id: string; category: string;
   x: number; y: number; vx: number; vy: number;
   size: number; label: string; hub: boolean; hot: number;
 };
 export type SimEdge = { a: number; b: number; chain: boolean };
+/** "hero" pushes the cluster right (text sits left); "centered" fills the canvas. */
+export type SimLayout = "hero" | "centered";
 export type Sim = {
   nodes: SimNode[]; edges: SimEdge[];
   w: number; h: number; order: number;
   mouse: { x: number; y: number };
+  layout: SimLayout;
 };
 
 /** One hub per skill category, one node per skill, chains as strong edges. */
-export function createSim(w: number, h: number): Sim {
+export function createSim(w: number, h: number, layout: SimLayout = "hero"): Sim {
   const nodes: SimNode[] = [];
   const edges: SimEdge[] = [];
   const hubs = new Map<string, number>();
@@ -23,12 +27,15 @@ export function createSim(w: number, h: number): Sim {
     .filter((c) => c !== "concept")
     .forEach((c) => {
       hubs.set(c, nodes.length);
-      nodes.push({ ...blank, size: 7, label: categoryLabels[c], hub: true });
+      nodes.push({ ...blank, id: `hub:${c}`, category: c, size: 7, label: categoryLabels[c], hub: true });
     });
 
   skillNodes.forEach((n) => {
     idx.set(n.id, nodes.length);
-    nodes.push({ ...blank, size: n.category === "concept" ? 5 : 3, label: n.label, hub: false });
+    nodes.push({
+      ...blank, id: n.id, category: n.category,
+      size: n.category === "concept" ? 5 : 3, label: n.label, hub: false,
+    });
     const hub = hubs.get(n.category);
     if (hub !== undefined) edges.push({ a: hub, b: nodes.length - 1, chain: false });
   });
@@ -36,7 +43,7 @@ export function createSim(w: number, h: number): Sim {
     edges.push({ a: idx.get(e.from)!, b: idx.get(e.to)!, chain: true });
   });
 
-  const sim: Sim = { nodes, edges, w, h, order: 0, mouse: { x: -9999, y: -9999 } };
+  const sim: Sim = { nodes, edges, w, h, order: 0, mouse: { x: -9999, y: -9999 }, layout };
   scatter(sim);
   return sim;
 }
@@ -51,10 +58,11 @@ export function scatter(sim: Sim) {
 
 /** Chaos -> structure. `order` 0 is noisy and loose; 1 is settled. */
 export function step(sim: Sim) {
-  const { nodes, edges, w, h, order, mouse } = sim;
+  const { nodes, edges, w, h, order, mouse, layout } = sim;
   const s = Math.sqrt(w * h) / 820;
-  const cx = w > 800 ? w * 0.68 : w * 0.5;
-  const cy = w > 800 ? h * 0.5 : h * 0.36;
+  const hero = layout === "hero";
+  const cx = hero && w > 800 ? w * 0.68 : w * 0.5;
+  const cy = hero ? (w > 800 ? h * 0.5 : h * 0.36) : h * 0.5;
   const rep = 3200 * s * s;
   const k = 0.004 + 0.03 * order;
   const gravity = 0.0008 + 0.0045 * order;
