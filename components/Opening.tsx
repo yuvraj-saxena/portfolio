@@ -14,6 +14,8 @@ const markSeen = () => {
 
 const SystemGraph = dynamic(() => import("./SystemGraph"), { ssr: false });
 
+const GlyphCode = dynamic(() => import("./GlyphCode"), { ssr: false });
+
 const wordStyles = [
   "left-[4%] top-[9%] -rotate-3 text-paper",
   "left-[40%] top-[22%] rotate-2 text-signal",
@@ -90,9 +92,14 @@ export function Opening() {
       ref={root}
       data-intro="pending"
       aria-labelledby="hero-title"
-      className="relative isolate min-h-dvh overflow-hidden border-b border-graphite"
+      className="scanlines relative isolate min-h-dvh overflow-hidden border-b border-graphite"
     >
-      {graph ? <SystemGraph /> : null}
+      {graph ? (
+        <>
+          <GlyphCode />
+          <SystemGraph />
+        </>
+      ) : null}
 
       <div aria-hidden="true" className="intro-words pointer-events-none absolute inset-0 select-none">
         {profile.openingWords.map((w, i) => (

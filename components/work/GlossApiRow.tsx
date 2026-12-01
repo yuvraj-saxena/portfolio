@@ -24,7 +24,7 @@ export function GlossApiRow({ project: p }: { project: Project }) {
   const titleId = useId();
 
   return (
-    <li className="reveal grid gap-6 py-10 md:grid-cols-12">
+      <li id={`project-${p.id}`} className="reveal grid scroll-mt-16 gap-6 py-10 md:grid-cols-12">
       <p className="font-grotesk text-7xl font-black text-oxblood md:col-span-1">{p.index}</p>
 
       <div className="md:col-span-6">

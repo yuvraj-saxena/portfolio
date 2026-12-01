@@ -8,12 +8,16 @@ import { Person } from "@/components/Person";
 import { SectionShell } from "@/components/SectionShell";
 import { ProjectList } from "@/components/work/ProjectList";
 import { profile } from "@/content";
+import { Console } from "@/components/Console";
+import { KeyHints } from "@/components/KeyHints";
 
 export default function Home() {
   return (
     <>
       <Nav />
-      <main id="main" className="pb-14 md:pb-0 md:pt-12">
+      <Console />
+      <KeyHints />
+      <main id="main" className="pb-14 md:pb-8 md:pt-12"> 
         <Opening />
 
         <SectionShell id="person" index="01" kicker="Who is building this" title="The Person">

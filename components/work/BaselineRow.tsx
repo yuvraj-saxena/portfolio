@@ -4,7 +4,7 @@ import type { Project } from "@/content";
 /** Simple row used until a project gets its own treatment. */
 export function BaselineRow({ project: p }: { project: Project }) {
   return (
-    <li className="reveal grid gap-4 py-6 md:grid-cols-12">
+      <li id={`project-${p.id}`} className="reveal grid scroll-mt-16 gap-4 py-6 md:grid-cols-12">
       <p className="font-grotesk text-5xl font-black text-oxblood md:col-span-1">{p.index}</p>
       <div className="md:col-span-6">
         <h3 className="font-grotesk text-2xl font-bold">{p.title}</h3>

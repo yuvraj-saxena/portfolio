@@ -23,6 +23,7 @@ const config: Config = {
         signal: "#ff5a1f",
         acid: "#d4ff1a",
         violet: "#7a3cff",
+        phosphor: "#7dffa0", // terminal green: code background and console only
       },
       fontFamily: {
         grotesk: ['"Archivo Variable"', "Helvetica Neue", "Arial", "sans-serif"],

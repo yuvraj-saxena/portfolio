@@ -11,7 +11,7 @@ export function CaseRow({ project: p, visual, demo, demoTitle }: Props) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   return (
-    <li className="reveal grid gap-6 py-10 md:grid-cols-12">
+      <li id={`project-${p.id}`} className="reveal grid scroll-mt-16 gap-6 py-10 md:grid-cols-12">
       <p className="font-grotesk text-7xl font-black text-oxblood md:col-span-1">{p.index}</p>
       <div className="md:col-span-6">
         <h3 className="font-grotesk text-3xl font-black uppercase md:text-4xl">{p.title}</h3>

@@ -98,3 +98,22 @@ html:has(dialog[open]) { overflow: hidden; }
 .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
 @keyframes travel { from { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { left: calc(100% - 8px); opacity: 0; } }
 .packet { position: absolute; animation: travel 2.4s linear infinite; }
+
+/* Terminal layer: typed-code background, scanlines, console */
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3px);
+}
+.console-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(48rem, calc(100vw - 1.5rem));
+  background: #050a06;
+  color: theme("colors.phosphor");
+  border: 1px solid rgb(125 255 160 / 0.35);
+}
+.console-dialog::backdrop { background: rgb(11 11 10 / 0.8); }
