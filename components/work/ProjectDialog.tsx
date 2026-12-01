@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { DitherBand } from "@/components/DitherBand";
 
 type Props = {
   open: boolean;
@@ -30,6 +31,7 @@ export function ProjectDialog({ open, onClose, titleId, children }: Props) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="project-dialog"
     >
+      <DitherBand color="255,90,31" max={0.45} className="h-5 w-full" />  
       {children}
     </dialog>
   );

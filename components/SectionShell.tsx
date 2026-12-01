@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
+import { DitherBand } from "@/components/DitherBand";
 
 type Props = { id: string; index: string; title: string; kicker: string; children: React.ReactNode };
 
@@ -34,12 +35,13 @@ export function SectionShell({ id, index, title, kicker, children }: Props) {
 
   return (
     <section ref={ref} id={id} aria-labelledby={`${id}-title`} className="relative scroll-mt-12 border-b border-graphite">
+      <DitherBand className="absolute inset-x-0 top-0 h-20 w-full" max={0.3} />
       <div aria-hidden="true" className="thread absolute left-gutter top-0 h-24 w-px origin-top bg-signal" />
       <div aria-hidden="true" className="absolute left-gutter top-24 size-2.5 -translate-x-[4.5px] bg-signal" />
       <div className="mx-auto max-w-7xl px-gutter pb-28 pt-36">
         <p className="label">{index} / {kicker}</p>
         <h2 id={`${id}-title`} className="mt-2 overflow-hidden pb-2 font-grotesk text-display font-black uppercase">
-          <span className="title-inner block">{title}</span>
+          <span className="title-inner text-dots block">{title}</span>
         </h2>
         <div className="mt-12">{children}</div>
       </div>

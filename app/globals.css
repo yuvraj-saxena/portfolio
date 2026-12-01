@@ -117,3 +117,16 @@ html:has(dialog[open]) { overflow: hidden; }
   border: 1px solid rgb(125 255 160 / 0.35);
 }
 .console-dialog::backdrop { background: rgb(11 11 10 / 0.8); }
+
+/* Dot-matrix and dither textures */
+@keyframes dotblink { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+.dot-blink { opacity: 0.6; animation: dotblink 1.6s ease-in-out infinite; }
+@media (min-width: 768px) {
+  .text-dots {
+    color: transparent;
+    background-image: radial-gradient(circle at center, theme("colors.paper") 1.7px, transparent 2.2px);
+    background-size: 5px 5px;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
