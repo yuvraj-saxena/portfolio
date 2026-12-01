@@ -19,6 +19,7 @@ const config: Config = {
         paper: "#e8e2d4",
         bone: "#f3efe4",
         oxblood: "#7a1017",
+        blood: "#c4343c",
         signal: "#ff5a1f",
         acid: "#d4ff1a",
         violet: "#7a3cff",
