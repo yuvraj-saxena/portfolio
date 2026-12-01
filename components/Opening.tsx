@@ -4,6 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { profile } from "@/content";
 
+const KEY = "intro-seen";
+const seen = () => {
+  try { return sessionStorage.getItem(KEY) === "1"; } catch { return false; }
+};
+const markSeen = () => {
+  try { sessionStorage.setItem(KEY, "1"); } catch { /* storage unavailable */ }
+};
+
 const SystemGraph = dynamic(() => import("./SystemGraph"), { ssr: false });
 
 const wordStyles = [
@@ -33,10 +41,10 @@ export function Opening() {
     return () => cancel(id as number);
   }, []);
 
-  useLayoutEffect(() => {
+    useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || seen()) {
       el.dataset.intro = "done";
       setPlaying(false);
       return;
@@ -48,29 +56,29 @@ export function Opening() {
 
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
-        onComplete: () => { el.dataset.intro = "done"; setPlaying(false); },
+        onComplete: () => { el.dataset.intro = "done"; setPlaying(false); markSeen(); },
       });
       el.querySelectorAll<HTMLElement>(".intro-word").forEach((w, i) => {
         tl.fromTo(
           w.querySelectorAll(".ch"),
           { autoAlpha: 0, x: () => r(-40, 40), y: () => r(-60, 60), rotate: () => r(-30, 30) },
-          { autoAlpha: 1, x: 0, y: 0, rotate: 0, duration: 0.35, stagger: 0.03 },
-          i * 0.45,
+          { autoAlpha: 1, x: 0, y: 0, rotate: 0, duration: 0.25, stagger: 0.02 },
+          i * 0.3,
         );
       });
       // BREAK: everything fragments.
       tl.to(".intro-word .ch", {
         x: () => r(-320, 320), y: () => r(-260, 260), rotate: () => r(-120, 120),
-        autoAlpha: 0, duration: 0.7, ease: "power2.in",
+        autoAlpha: 0, duration: 0.5, ease: "power2.in",
         stagger: { each: 0.004, from: "random" },
-      }, 2.9);
+      }, 1.9);
       // UNDERSTAND: the name assembles from the debris.
       tl.fromTo(".name-letter",
         { autoAlpha: 0, x: () => r(-220, 220), y: () => r(-160, 160), rotate: () => r(-40, 40) },
-        { autoAlpha: 1, x: 0, y: 0, rotate: 0, duration: 0.8, ease: "expo.out", stagger: 0.04 },
-        3.3);
+        { autoAlpha: 1, x: 0, y: 0, rotate: 0, duration: 0.6, ease: "expo.out", stagger: 0.035 },
+        2.1);
       tl.fromTo(".intro-final", { autoAlpha: 0, y: 18 },
-        { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12 }, 4.0);
+        { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.1 }, 2.6);
       tlRef.current = tl;
     }, el);
     return () => { ctx.revert(); tlRef.current = null; };

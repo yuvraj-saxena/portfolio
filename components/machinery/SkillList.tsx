@@ -18,7 +18,7 @@ export function SkillList({ selected, onSelect }: Props) {
     const isSel = selected?.kind === "node" && selected.id === id;
     if (isSel) return "bg-acid text-ink";
     if (on && resolved.nodes.has(id)) return "text-signal underline underline-offset-4";
-    if (on) return "text-paper/40 hover:text-paper";
+    if (on) return "text-paper/55 hover:text-paper";
     return "text-paper/80 hover:text-acid";
   };
 
@@ -52,7 +52,7 @@ export function SkillList({ selected, onSelect }: Props) {
                       type="button"
                       aria-pressed={selected?.kind === "node" && selected.id === n.id}
                       onClick={() => toggle({ kind: "node", id: n.id })}
-                      className={`px-0.5 ${nodeClass(n.id)}`}
+                      className={`px-1 py-1 ${nodeClass(n.id)}`}
                     >
                       {n.label}
                     </button>
@@ -85,7 +85,7 @@ export function SkillList({ selected, onSelect }: Props) {
                     <button
                       type="button"
                       onClick={() => toggle({ kind: "node", id })}
-                      className={nodeClass(id)}
+                      className={`px-0.5 py-1 ${nodeClass(id)}`}
                     >
                       {c.path[i]}
                     </button>

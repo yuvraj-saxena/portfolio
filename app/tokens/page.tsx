@@ -4,6 +4,8 @@ import {
   profile, projects, skillChains, skillEdges, skillNodes,
 } from "@/content";
 
+export const metadata = { robots: { index: false, follow: false } };
+
 const swatches = [
   { name: "ink", cls: "bg-ink", role: "Primary ground" },
   { name: "charcoal", cls: "bg-charcoal", role: "Primary surface" },

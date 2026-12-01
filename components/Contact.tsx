@@ -13,17 +13,25 @@ export function Contact() {
       window.location.href = `mailto:${contact.email}`;
     }
   };
+  const subject = encodeURIComponent("Hello Yuvraj");
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${contact.email}&su=${subject}`;
   return (
     <div>
       <p className="reveal max-w-4xl font-grotesk text-display font-black uppercase">{contact.headline}</p>
       <p className="reveal mt-6 max-w-xl text-lg text-paper/80">{contact.copy}</p>
       <div className="reveal mt-8 flex flex-wrap items-center gap-3 font-mono text-meta uppercase">
-        <a href={`mailto:${contact.email}`} className="bg-acid px-4 py-3 text-ink hover:bg-paper">Send an email →</a>
+        <a href={gmail} target="_blank" rel="noreferrer" className="bg-acid px-4 py-3 text-ink hover:bg-paper">
+          Write in Gmail →
+        </a>
+        <a href={`mailto:${contact.email}`} className="border border-paper px-4 py-3 hover:border-acid hover:text-acid">
+          Open mail app
+        </a>
         <button type="button" onClick={copy} className="border border-paper px-4 py-3 hover:border-acid hover:text-acid">
           {copied ? "Copied ✓" : "Copy address"}
         </button>
         <span aria-live="polite" className="sr-only">{copied ? "Email address copied" : ""}</span>
       </div>
+      <p className="reveal mt-2 font-mono text-meta text-ash">No mail app set up? Use Gmail or copy the address.</p>
       <ul className="mt-10 divide-y divide-graphite border-y border-graphite">
         {contactLinks.map((l) => (
           <li key={l.id} className="reveal">

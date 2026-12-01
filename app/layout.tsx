@@ -5,22 +5,41 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
-import { profile } from "@/content";
+import { contactLinks, profile } from "@/content";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `${profile.name} — A Mind Under Construction`,
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${profile.name}'s Portfolio`,
+    template: `%s · ${profile.name}`,
+  },
   description: profile.intro,
+  alternates: { canonical: "/" },
   openGraph: {
     title: profile.name,
     description: profile.tagline,
     type: "website",
+    siteName: profile.name,
+    url: "/",
   },
+  twitter: { card: "summary_large_image", title: profile.name, description: profile.tagline },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0b0b0a",
   width: "device-width",
   initialScale: 1,
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  url: siteUrl,
+  affiliation: { "@type": "CollegeOrUniversity", name: profile.university },
+  sameAs: contactLinks.filter((l) => l.id !== "email").map((l) => l.href),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -40,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>
   );
