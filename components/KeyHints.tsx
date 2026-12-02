@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { destinations } from "./Nav";
+import { toggleTheme } from "@/lib/theme";
+import { ThemeToggle } from "./ThemeToggle";
 
 const typing = (t: EventTarget | null) => {
   const el = t as HTMLElement | null;
@@ -26,6 +28,7 @@ export function KeyHints() {
       const n = Number(e.key);
       if (e.key.length === 1 && n >= 1 && n <= destinations.length) jump(destinations[n - 1].id);
       else if (e.key === "0") jump("top");
+      else if (e.key.toLowerCase() === "t") toggleTheme();
       else if (e.key === "/" || e.key === "`") {
         e.preventDefault();
         window.dispatchEvent(new Event("open-console"));
@@ -46,6 +49,7 @@ export function KeyHints() {
         <button type="button" onClick={() => window.dispatchEvent(new Event("open-console"))} className="hover:text-acid">
           <span className="text-phosphor">[/]</span> Console
         </button>
+        <span><span className="text-phosphor">[T]</span> <ThemeToggle className="uppercase hover:text-acid" /></span>
         <button
           type="button"
           aria-pressed={on}

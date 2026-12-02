@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { createSim, step, type Sim } from "@/lib/graphSim";
+import { onThemeChange, readPalette } from "@/lib/theme";
 
 const smooth = (x: number, a: number, b: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -23,6 +24,7 @@ export default function SystemGraph() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let sim: Sim | null = null;
     let raf = 0, last = 0, running = false, visible = true;
+    let pal = readPalette();
 
     const draw = () => {
       if (!sim) return;
@@ -31,7 +33,7 @@ export default function SystemGraph() {
       ctx.clearRect(0, 0, w, h);
 
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(232,226,212,${0.14 * ea})`;
+      ctx.strokeStyle = `rgba(${pal.paper},${0.14 * ea})`;
       ctx.beginPath();
       for (const e of edges) if (!e.chain) {
         ctx.moveTo(nodes[e.a].x, nodes[e.a].y); ctx.lineTo(nodes[e.b].x, nodes[e.b].y);
@@ -39,7 +41,7 @@ export default function SystemGraph() {
       ctx.stroke();
 
       ctx.lineWidth = 1.4;
-      ctx.strokeStyle = `rgba(255,90,31,${0.8 * ea})`;
+      ctx.strokeStyle = `rgba(${pal.signal},${0.8 * ea})`;
       ctx.beginPath();
       for (const e of edges) if (e.chain) {
         ctx.moveTo(nodes[e.a].x, nodes[e.a].y); ctx.lineTo(nodes[e.b].x, nodes[e.b].y);
@@ -48,11 +50,11 @@ export default function SystemGraph() {
 
       ctx.font = "10px 'JetBrains Mono', ui-monospace, monospace";
       for (const n of nodes) {
-        ctx.fillStyle = n.hot > 0.15 ? "#d4ff1a" : n.hub ? "#ff5a1f" : "rgba(232,226,212,0.85)";
+        ctx.fillStyle = n.hot > 0.15 ? `rgb(${pal.acid})` : n.hub ? `rgb(${pal.signal})` : `rgba(${pal.paper},0.85)`;
         const s = n.size + n.hot * 2;
         ctx.fillRect(n.x - s / 2, n.y - s / 2, s, s);
         if (n.hub) {
-          ctx.fillStyle = `rgba(232,226,212,${0.55 * ea})`;
+          ctx.fillStyle = `rgba(${pal.paper},${0.55 * ea})`;
           ctx.fillText(n.label.toUpperCase(), n.x + 10, n.y + 3);
         }
       }
@@ -73,6 +75,8 @@ export default function SystemGraph() {
       raf = requestAnimationFrame(frame);
     };
     const stop = () => { cancelAnimationFrame(raf); running = false; };
+
+
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
@@ -114,6 +118,7 @@ export default function SystemGraph() {
       else start();
     };
 
+    const offTheme = onThemeChange(() => { pal = readPalette(); if (reduce) draw(); });
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
@@ -132,7 +137,7 @@ export default function SystemGraph() {
     start();
 
     return () => {
-      stop(); ro.disconnect(); io.disconnect();
+      stop(); ro.disconnect(); io.disconnect(); offTheme();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);

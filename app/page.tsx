@@ -10,6 +10,7 @@ import { ProjectList } from "@/components/work/ProjectList";
 import { profile } from "@/content";
 import { Console } from "@/components/Console";
 import { KeyHints } from "@/components/KeyHints";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
       <Nav />
       <Console />
       <KeyHints />
+      <ThemeToggle className="fixed bottom-28 right-3 z-40 border border-phosphor/60 bg-ink px-3 py-2 font-mono text-meta uppercase text-phosphor md:hidden" />
       <main id="main" className="pb-14 md:pb-8 md:pt-12"> 
         <Opening />
 

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { bayer } from "@/lib/dither";
+import { onThemeChange, readPalette } from "@/lib/theme";
 
 const COLS = 74, ROWS = 38;
 type Grid = boolean[][];
@@ -52,6 +53,7 @@ export function DotScene({ className = "" }: { className?: string }) {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
+    let pal = readPalette();
     const g = makeGrid();
     windowFrame(g); globe(g, 5, 9); computer(g, 48, 11);
 
@@ -63,7 +65,7 @@ export function DotScene({ className = "" }: { className?: string }) {
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const p = w / COLS, rad = p * 0.36;
-      ctx.fillStyle = "#e8e2d4";
+      ctx.fillStyle = `rgb(${pal.paper})`;
       ctx.beginPath();
       g.forEach((row, y) => row.forEach((on, x) => {
         if (!on) return;
@@ -76,7 +78,8 @@ export function DotScene({ className = "" }: { className?: string }) {
     paint();
     const ro = new ResizeObserver(paint);
     ro.observe(canvas);
-    return () => ro.disconnect();
+    const offTheme = onThemeChange(() => { pal = readPalette(); paint(); });
+    return () => { ro.disconnect(); offTheme(); };
   }, []);
 
   return (

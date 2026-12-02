@@ -44,9 +44,10 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* If JS is disabled, skip the intro animation and show the final content. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="crt")document.documentElement.dataset.theme="crt"}catch(e){}` }} />
         <noscript>
           <style>{`[data-intro] .name-letter,[data-intro] .intro-final{opacity:1!important}[data-intro] .intro-words{display:none}`}</style>
         </noscript>

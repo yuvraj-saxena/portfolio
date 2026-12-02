@@ -4,11 +4,20 @@
 
 :root {
   color-scheme: dark;
+  /* Theme channels (r g b). Tailwind colours read these, so the theme can switch. */
+  --c-ink: 11 11 10; --c-charcoal: 26 25 24; --c-graphite: 43 41 38; --c-ash: 138 133 123;
+  --c-paper: 232 226 212; --c-bone: 243 239 228; --c-oxblood: 122 16 23; --c-blood: 196 52 60;
+  --c-signal: 255 90 31; --c-acid: 212 255 26; --c-violet: 122 60 255; --c-phosphor: 125 255 160;
+}
+html[data-theme="crt"] {
+  --c-ink: 2 8 4; --c-charcoal: 7 20 11; --c-graphite: 17 48 27; --c-ash: 74 160 104;
+  --c-paper: 150 240 175; --c-bone: 205 255 220; --c-oxblood: 14 80 38; --c-blood: 72 210 112;
+  --c-signal: 125 255 160; --c-acid: 226 255 110; --c-violet: 20 120 90; --c-phosphor: 125 255 160;
 }
 
 html {
-  background: theme("colors.ink");
-  color: theme("colors.paper");
+  background: rgb(var(--c-ink));
+  color: rgb(var(--c-paper));
   scroll-behavior: smooth;
 }
 
@@ -35,14 +44,13 @@ body::after {
   pointer-events: none;
   z-index: 100;
   opacity: 0.05;
-  /*mix-blend-mode: overlay;*/
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-::selection { background: theme("colors.acid"); color: theme("colors.ink"); }
+::selection { background: rgb(var(--c-acid)); color: rgb(var(--c-ink)); }
 
 :focus-visible {
-  outline: 2px solid theme("colors.acid");
+  outline: 2px solid rgb(var(--c-acid));
   outline-offset: 3px;
 }
 
@@ -51,7 +59,7 @@ body::after {
     background-image: repeating-linear-gradient(
       -45deg,
       transparent 0 6px,
-      rgb(255 90 31 / 0.08) 6px 7px
+      rgb(var(--c-signal) / 0.08) 6px 7px
     );
   }
   .label {
@@ -71,9 +79,9 @@ body::after {
 
 .text-outline {
   color: transparent;
-  -webkit-text-stroke: 2px theme("colors.paper");
+  -webkit-text-stroke: 2px rgb(var(--c-paper));
 }
-@media (max-width: 640px) { .text-outline { -webkit-text-stroke: 1.5px theme("colors.paper"); } }
+@media (max-width: 640px) { .text-outline { -webkit-text-stroke: 1.5px rgb(var(--c-paper)); } }
 
 /* Project dialog (native <dialog>) */
 .project-dialog {
@@ -82,18 +90,18 @@ body::after {
   width: min(64rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
   overflow-y: auto;
-  background: theme("colors.ink");
-  color: theme("colors.paper");
-  border: 1px solid theme("colors.graphite");
+  background: rgb(var(--c-ink));
+  color: rgb(var(--c-paper));
+  border: 1px solid rgb(var(--c-graphite));
 }
-.project-dialog::backdrop { background: rgb(11 11 10 / 0.88); }
+.project-dialog::backdrop { background: rgb(var(--c-ink) / 0.88); }
 html:has(dialog[open]) { overflow: hidden; }
 
 /* Redaction bars wipe in from the left. */
 @keyframes redact { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .redact-bar { transform-origin: left; animation: redact 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-/* Motion helpers */
+/* Phase 3b/5 motion helpers */
 @keyframes dash { to { stroke-dashoffset: -24; } }
 .flow { stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
 @keyframes travel { from { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { left: calc(100% - 8px); opacity: 0; } }
@@ -113,10 +121,10 @@ html:has(dialog[open]) { overflow: hidden; }
   padding: 0;
   width: min(48rem, calc(100vw - 1.5rem));
   background: #050a06;
-  color: theme("colors.phosphor");
-  border: 1px solid rgb(125 255 160 / 0.35);
+  color: rgb(var(--c-phosphor));
+  border: 1px solid rgb(var(--c-phosphor) / 0.35);
 }
-.console-dialog::backdrop { background: rgb(11 11 10 / 0.8); }
+.console-dialog::backdrop { background: rgb(var(--c-ink) / 0.8); }
 
 /* Dot-matrix and dither textures */
 @keyframes dotblink { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
@@ -124,9 +132,23 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (min-width: 768px) {
   .text-dots {
     color: transparent;
-    background-image: radial-gradient(circle at center, theme("colors.paper") 1.7px, transparent 2.2px);
+    background-image: radial-gradient(circle at center, rgb(var(--c-paper)) 1.7px, transparent 2.2px);
     background-size: 5px 5px;
     -webkit-background-clip: text;
     background-clip: text;
   }
 }
+
+/* CRT mode: scanlines and vignette, static and cheap (no blur, no flicker, no curvature). */
+html[data-theme="crt"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+}
+html[data-theme="crt"] h1,
+html[data-theme="crt"] h2 { text-shadow: 0 0 12px rgb(var(--c-paper) / 0.35); }

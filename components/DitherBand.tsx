@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { bayer } from "@/lib/dither";
+import { onThemeChange, readPalette, type Palette } from "@/lib/theme";
 
 type Props = {
   /** "r,g,b" */
   color?: string;
+  /** Theme colour name; follows the theme and wins over `color`. */
+  tone?: keyof Palette;
   /** Where the dots are densest; they fade out the other way. */
   direction?: "down" | "up" | "left" | "right";
   /** Size of one dither pixel in CSS px. */
@@ -16,16 +19,16 @@ type Props = {
 };
 
 /** A static, ordered-dithered gradient. Drawn once per resize, so it costs nothing per frame. */
-export function DitherBand({ color = "125,255,160", direction = "down", cell = 3, max = 0.35, className = "" }: Props) {
+export function DitherBand({ color = "125,255,160", tone, direction = "down", cell = 3, max = 0.35, className = "" }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const [R, G, B] = color.split(",").map(Number);
 
     const paint = () => {
+      const [R, G, B] = (tone ? readPalette()[tone] : color).split(",").map(Number);
       const r = canvas.getBoundingClientRect();
       const w = Math.ceil(r.width / cell), h = Math.ceil(r.height / cell);
       if (w < 1 || h < 1) return; // hidden (e.g. a closed dialog); redraws when it appears
@@ -50,8 +53,9 @@ export function DitherBand({ color = "125,255,160", direction = "down", cell = 3
     paint();
     const ro = new ResizeObserver(paint);
     ro.observe(canvas);
-    return () => ro.disconnect();
-  }, [color, direction, cell, max]);
+    const offTheme = onThemeChange(paint);
+    return () => { ro.disconnect(); offTheme(); };
+  }, [color, tone, direction, cell, max]);
 
   return (
     <canvas

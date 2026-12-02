@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createSim, scatter, step, type Sim } from "@/lib/graphSim";
 import { edgeKey, orderedIds, resolveFocus, type Focus } from "@/lib/skillIndex";
+import { onThemeChange, readPalette } from "@/lib/theme";
 
 const smooth = (x: number, a: number, b: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -48,6 +49,7 @@ export function SkillMap({ selected, onSelect }: Props) {
     let sim: Sim | null = null;
     let raf = 0, last = 0, running = false, visible = true;
     let lastHover: string | null = null;
+    let pal = readPalette();
 
     const settle = () => {
       if (!sim) return;
@@ -67,7 +69,7 @@ export function SkillMap({ selected, onSelect }: Props) {
 
       // Faint territory around each category hub.
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(232,226,212,${0.07 * ea})`;
+      ctx.strokeStyle = `rgba(${pal.paper},${0.07 * ea})`;
       for (const n of nodes) {
         if (!n.hub) continue;
         ctx.beginPath();
@@ -80,11 +82,11 @@ export function SkillMap({ selected, onSelect }: Props) {
         const lit = hl.edges.has(edgeKey(a.id, b.id));
         let alpha: number, width: number, rgb: string;
         if (e.chain) {
-          rgb = "255,90,31";
+          rgb = pal.signal;
           alpha = !on ? 0.8 : lit ? 1 : 0.08;
           width = lit ? 2.4 : 1.4;
         } else {
-          rgb = "232,226,212";
+          rgb = pal.paper;
           alpha = !on ? 0.14 : lit ? 0.6 : 0.04;
           width = lit ? 1.4 : 1;
         }
@@ -100,13 +102,13 @@ export function SkillMap({ selected, onSelect }: Props) {
       for (const n of nodes) {
         const lit = !on || hl.nodes.has(n.id);
         const size = n.size * 1.5;
-        if (n.id === hl.primary) ctx.fillStyle = "#d4ff1a";
-        else if (n.hub) ctx.fillStyle = lit ? "#ff5a1f" : "rgba(255,90,31,0.3)";
-        else ctx.fillStyle = lit ? "rgba(232,226,212,0.95)" : "rgba(232,226,212,0.22)";
+        if (n.id === hl.primary) ctx.fillStyle = `rgb(${pal.acid})`;
+        else if (n.hub) ctx.fillStyle = lit ? `rgb(${pal.signal})` : `rgba(${pal.signal},0.3)`;
+        else ctx.fillStyle = lit ? `rgba(${pal.paper},0.95)` : `rgba(${pal.paper},0.22)`;
         ctx.fillRect(n.x - size / 2, n.y - size / 2, size, size);
 
         if (n.id === hl.primary) {
-          ctx.strokeStyle = "#d4ff1a";
+          ctx.strokeStyle = `rgb(${pal.acid})`;
           ctx.lineWidth = 1.5;
           ctx.strokeRect(n.x - 9, n.y - 9, 18, 18);
         }
@@ -114,7 +116,7 @@ export function SkillMap({ selected, onSelect }: Props) {
         const showLabel = n.hub || (on && lit) || (!on && labelsAll);
         if (showLabel) {
           const a = on ? (lit ? 0.95 : 0.3) : n.hub ? 0.7 : 0.5;
-          ctx.fillStyle = `rgba(232,226,212,${a * ea})`;
+          ctx.fillStyle = `rgba(${pal.paper},${a * ea})`;
           ctx.fillText(n.hub ? n.label.toUpperCase() : n.label, n.x + size / 2 + 5, n.y + 4);
         }
       }
@@ -184,6 +186,8 @@ export function SkillMap({ selected, onSelect }: Props) {
       if (reduce) { settle(); draw(); }
     };
 
+    const offTheme = onThemeChange(() => { pal = readPalette(); if (reduce) draw(); });
+
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
@@ -204,7 +208,7 @@ export function SkillMap({ selected, onSelect }: Props) {
     start();
 
     return () => {
-      stop(); ro.disconnect(); io.disconnect();
+      stop(); ro.disconnect(); io.disconnect(); offTheme();
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);

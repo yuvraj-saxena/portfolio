@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { destinations } from "@/components/Nav";
 import { categoryLabels, contact, contactLinks, profile, projects, skillChains, skillNodes } from "@/content";
+import { getTheme, setTheme, toggleTheme } from "@/lib/theme";
 
-const COMMANDS = ["help", "about", "ls", "open", "skills", "chains", "goto", "contact", "copy", "github", "linkedin", "clear", "exit"];
+const COMMANDS = ["help", "about", "ls", "open", "skills", "chains", "goto", "contact", "copy", "github", "linkedin", "theme", "clear", "exit"];
 const HELP = [
   "help                list commands",
   "about               who this is",
@@ -15,6 +16,7 @@ const HELP = [
   "contact             email and links",
   "copy email          copy the address",
   "github | linkedin   open a profile",
+  "theme [crt|clean]   switch the look",
   "clear | exit",
 ];
 const sectionIds: string[] = destinations.map((d) => d.id);
@@ -132,6 +134,11 @@ export function Console() {
         if (l) { window.open(l.href, "_blank", "noopener,noreferrer"); out.push(`opening ${l.display}…`); }
         break;
       }
+      case "theme":
+        if (arg === "crt" || arg === "clean") setTheme(arg);
+        else toggleTheme();
+        out.push(`theme: ${getTheme()}`);
+        break;
       case "clear": setLines([]); return;
       case "exit": setOpen(false); return;
       default: out.push(`command not found: ${name}. type 'help'.`);

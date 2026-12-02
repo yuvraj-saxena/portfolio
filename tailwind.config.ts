@@ -7,23 +7,26 @@ import type { Config } from "tailwindcss";
  * Accents:   signal, acid        (annotation, warnings, highlights)
  * Rare:      violet              (one moment per screen at most)
  */
+
+const c = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./content/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ink: "#0b0b0a",
-        charcoal: "#1a1918",
-        graphite: "#2b2926",
-        ash: "#8a857b",
-        paper: "#e8e2d4",
-        bone: "#f3efe4",
-        oxblood: "#7a1017",
-        blood: "#c4343c",
-        signal: "#ff5a1f",
-        acid: "#d4ff1a",
-        violet: "#7a3cff",
-        phosphor: "#7dffa0", // terminal green: code background and console only
+        ink: c("ink"),
+        charcoal: c("charcoal"),
+        graphite: c("graphite"),
+        ash: c("ash"),
+        paper: c("paper"),
+        bone: c("bone"),
+        oxblood: c("oxblood"),
+        blood: c("blood"),
+        signal: c("signal"),
+        acid: c("acid"),
+        violet: c("violet"),
+        phosphor: c("phosphor"),
       },
       fontFamily: {
         grotesk: ['"Archivo Variable"', "Helvetica Neue", "Arial", "sans-serif"],

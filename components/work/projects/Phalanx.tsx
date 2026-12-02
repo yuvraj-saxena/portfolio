@@ -57,7 +57,7 @@ export function PhalanxDemo() {
         Hour of day: {String(h).padStart(2, "0")}:00
       </label>
       <input id="phalanx-hour" type="range" min={0} max={23} value={h}
-        onChange={(e) => setH(Number(e.target.value))} className="mt-1 w-full accent-[#d4ff1a]" />
+        onChange={(e) => setH(Number(e.target.value))} className="mt-1 w-full accent-acid" />
       <dl className="mt-3 grid grid-cols-2 gap-px bg-graphite sm:grid-cols-4">
         {rows.map(([k, v]) => (
           <div key={k} className="bg-charcoal p-3">
