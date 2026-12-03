@@ -1,5 +1,6 @@
 import { Placeholder } from "@/components/Placeholder";
 import { archive } from "@/content";
+import { AlexanderHead } from "@/components/AlexanderHead";
 
 const indent = ["md:ml-0", "md:ml-24", "md:ml-8", "md:ml-40", "md:ml-16"];
 const tag = [
@@ -15,6 +16,18 @@ export function Archive() {
   const future = archive.filter((a) => a.kind === "future-entry");
   return (
     <div>
+      <figure className="reveal mb-20">
+        <AlexanderHead />
+        <figcaption className="mx-auto mt-4 max-w-xl text-center font-mono text-meta text-ash">
+          “Alexander the Great” by{" "}
+          <a className="underline underline-offset-4 hover:text-acid" href="https://sketchfab.com/micropasts" target="_blank" rel="noreferrer">MicroPasts</a>
+          ,{" "}
+          <a className="underline underline-offset-4 hover:text-acid" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+          , via{" "}
+          <a className="underline underline-offset-4 hover:text-acid" href="https://sketchfab.com/3d-models/alexander-the-great-1750a0cb994c4ff28f6f0a1981485dec" target="_blank" rel="noreferrer">Sketchfab</a>
+          . Cropped, resized and re-rendered for this site.
+        </figcaption>
+      </figure>
       <h3 className="label reveal">Influences</h3>
       <ul className="mt-4">
         {influences.map((a, i) => (
