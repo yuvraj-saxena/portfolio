@@ -171,7 +171,7 @@ function drawAscii(ctx: CanvasRenderingContext2D, a: Ascii, mesh: HeadMesh, w: n
  * sun-kissed rim and glow. Theme "crt": the same mesh rasterised into code-like glyphs,
  * with no glow. Loads only when near the viewport; paused off-screen.
  */
-export function AlexanderHead() {
+export function AlexanderHead({ className = "w-[min(26rem,86vw)]" }: { className?: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const txRef = useRef<HTMLCanvasElement>(null);
@@ -282,7 +282,7 @@ export function AlexanderHead() {
       ref={boxRef}
       role="img"
       aria-label="Bust of Alexander the Great, hovering and turning slowly"
-      className="relative mx-auto aspect-[4/5] w-[min(26rem,86vw)]"
+      className={`relative mx-auto aspect-[4/5] ${className}`}
     >
       <div aria-hidden="true" className="head-glow pointer-events-none absolute -inset-[30%]" />
       <canvas ref={glRef} className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-1000" />

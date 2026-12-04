@@ -6,3 +6,4 @@ export { experience } from "./experience";
 export { archive } from "./archive";
 export { achievements } from "./achievements";
 export { contact, contactLinks } from "./contact";
+export { modelCredit } from "./credits";

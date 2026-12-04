@@ -1,5 +1,5 @@
-import { archive } from "@/content";
 import { AlexanderHead } from "@/components/AlexanderHead";
+import { archive } from "@/content";
 
 const indent = ["md:ml-0", "md:ml-24", "md:ml-8", "md:ml-40", "md:ml-16"];
 const tag = [
@@ -14,27 +14,24 @@ export function Archive() {
   const interests = archive.filter((a) => a.kind === "interest");
   return (
     <div>
-      <figure className="reveal mb-20">
-        <AlexanderHead />
-        <figcaption className="mx-auto mt-4 max-w-xl text-center font-mono text-meta text-ash">
-          “Alexander the Great” by{" "}
-          <a className="underline underline-offset-4 hover:text-acid" href="https://sketchfab.com/micropasts" target="_blank" rel="noreferrer">MicroPasts</a>
-          ,{" "}
-          <a className="underline underline-offset-4 hover:text-acid" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-          , via{" "}
-          <a className="underline underline-offset-4 hover:text-acid" href="https://sketchfab.com/3d-models/alexander-the-great-1750a0cb994c4ff28f6f0a1981485dec" target="_blank" rel="noreferrer">Sketchfab</a>
-          . Cropped, resized and re-rendered for this site.
-        </figcaption>
-      </figure>
-      <h3 className="label reveal">Influences</h3>
-      <ul className="mt-4">
-        {influences.map((a, i) => (
-          <li key={a.id} className={`reveal flex flex-wrap items-baseline gap-x-4 border-b border-graphite py-2 ${indent[i % indent.length]}`}>
-            <span className="font-serif text-[clamp(2rem,6vw,4.5rem)] italic leading-none hover:text-acid">{a.title}</span>
-            <span className="font-mono text-meta uppercase text-ash">{a.theme}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="relative">
+        {/* Below xl the bust sits above the list; from xl up it fills the free space on the right. */}
+        <div className="mx-auto mb-12 xl:absolute xl:inset-y-0 xl:right-0 xl:z-0 xl:mb-0 xl:flex xl:items-center">
+          <figure className="reveal">
+            <AlexanderHead className="w-[min(26rem,86vw)] xl:w-[22rem]" />
+          </figure>
+        </div>
+
+        <h3 className="label reveal">Influences</h3>
+        <ul className="relative z-10 mt-4">
+          {influences.map((a, i) => (
+            <li key={a.id} className={`reveal flex flex-wrap items-baseline gap-x-4 border-b border-graphite py-2 ${indent[i % indent.length]}`}>
+              <span className="font-serif text-[clamp(2rem,6vw,4.5rem)] italic leading-none hover:text-acid">{a.title}</span>
+              <span className="font-mono text-meta uppercase text-ash">{a.theme}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <h3 className="label reveal mt-14">Interests</h3>
       <ul className="reveal mt-4 flex flex-wrap gap-3">

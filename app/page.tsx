@@ -7,7 +7,7 @@ import { Opening } from "@/components/Opening";
 import { Person } from "@/components/Person";
 import { SectionShell } from "@/components/SectionShell";
 import { ProjectList } from "@/components/work/ProjectList";
-import { profile } from "@/content";
+import { modelCredit as credit, profile } from "@/content";
 import { Console } from "@/components/Console";
 import { KeyHints } from "@/components/KeyHints";
 import { ThemeToggle } from "@/components/ThemeToggle";
