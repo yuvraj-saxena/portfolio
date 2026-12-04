@@ -1,4 +1,3 @@
-import { Placeholder } from "@/components/Placeholder";
 import { archive } from "@/content";
 import { AlexanderHead } from "@/components/AlexanderHead";
 
@@ -13,7 +12,6 @@ const tag = [
 export function Archive() {
   const influences = archive.filter((a) => a.kind === "influence");
   const interests = archive.filter((a) => a.kind === "interest");
-  const future = archive.filter((a) => a.kind === "future-entry");
   return (
     <div>
       <figure className="reveal mb-20">
