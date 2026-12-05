@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { chains, resolveFocus, type Focus } from "@/lib/skillIndex";
+import { getTheme, onThemeChange } from "@/lib/theme";
 import { SkillList } from "./SkillList";
 import { SkillMap } from "./SkillMap";
+import { SkillTerminal } from "./SkillTerminal";
 
 type View = "map" | "list";
 
@@ -10,7 +12,12 @@ export function SkillExplorer() {
   // Server and no-JS render the list; the map takes over once the page is live.
   const [view, setView] = useState<View>("list");
   const [selected, setSelected] = useState<Focus>(null);
+  const [crt, setCrt] = useState(false);
   useEffect(() => setView("map"), []);
+  useEffect(() => {
+    setCrt(getTheme() === "crt");
+    return onThemeChange(() => setCrt(getTheme() === "crt"));
+  }, []);
 
   const summary = resolveFocus(selected).summary;
   const chip = "border px-3 py-2 font-mono text-meta uppercase";
@@ -27,7 +34,7 @@ export function SkillExplorer() {
               onClick={() => setView(v)}
               className={`${chip} ${view === v ? "border-acid bg-acid text-ink" : "border-ash hover:border-acid hover:text-acid"}`}
             >
-              {v}
+              {v === "map" && crt ? "terminal" : v}
             </button>
           ))}
         </div>
@@ -67,7 +74,9 @@ export function SkillExplorer() {
       </p>
 
       <div className="mt-2">
-        {view === "map" ? (
+        {view === "map" && crt ? (
+          <SkillTerminal selected={selected} onSelect={setSelected} />
+        ) : view === "map" ? (
           <>
             <SkillMap selected={selected} onSelect={setSelected} />
             <p className="mt-2 font-mono text-meta text-ash">
