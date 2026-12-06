@@ -7,7 +7,7 @@ import { Opening } from "@/components/Opening";
 import { Person } from "@/components/Person";
 import { SectionShell } from "@/components/SectionShell";
 import { ProjectList } from "@/components/work/ProjectList";
-import { modelCredit as credit, profile } from "@/content";
+import { modelCredits as credits, profile } from "@/content";
 import { Console } from "@/components/Console";
 import { KeyHints } from "@/components/KeyHints";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -46,7 +46,18 @@ export default function Home() {
         </SectionShell>
 
         <footer className="mx-auto max-w-7xl px-gutter py-8 font-mono text-meta uppercase text-ash">
-          © {new Date().getFullYear()} {profile.name} · Unfinished by design
+          <p>© {new Date().getFullYear()} {profile.name} · Unfinished by design</p>
+          <p className="mt-2 normal-case text-ash/70">
+            {credits.map((c, i) => (
+              <span key={c.title}>
+                {i > 0 ? " · " : ""}
+                "{c.title}" by{" "}
+                <a href={c.authorUrl} className="underline hover:text-acid">{c.author}</a>, licensed{" "}
+                <a href={c.licenseUrl} className="underline hover:text-acid">{c.license}</a>
+                {c.changes ? ` — ${c.changes}` : ""}
+              </span>
+            ))}
+          </p>
         </footer>
       </main>
     </>
