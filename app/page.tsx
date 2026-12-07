@@ -51,7 +51,7 @@ export default function Home() {
             {credits.map((c, i) => (
               <span key={c.title}>
                 {i > 0 ? " · " : ""}
-                "{c.title}" by{" "}
+                &ldquo;{c.title}&rdquo; by{" "}
                 <a href={c.authorUrl} className="underline hover:text-acid">{c.author}</a>, licensed{" "}
                 <a href={c.licenseUrl} className="underline hover:text-acid">{c.license}</a>
                 {c.changes ? ` — ${c.changes}` : ""}
