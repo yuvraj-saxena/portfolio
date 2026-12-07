@@ -1,22 +1,42 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { categoryLabels } from "@/content";
-import { edgeKey, isHub, nodeById, orderedIds, resolveFocus, type Focus } from "@/lib/skillIndex";
+import { isHub, nodeById, orderedIds, resolveFocus, type Focus } from "@/lib/skillIndex";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { parseGalaxy, type GalaxyMesh } from "@/lib/galaxy";
 
 const MODEL_URL = "/models/galaxy.bin";
-const SPIN_SPEED = 0.00022; // rad/ms: a slow, steady revolve (~28s per turn)
+const SPIN_SPEED = 0.00022; // rad/ms, ~28s per revolution. Raise for faster.
+const TILT = 0.75;          // rad. View elevation: lower = more edge-on, higher = more top-down.
+const TC = Math.cos(TILT), TS = Math.sin(TILT);
+const TWO_PI = Math.PI * 2;
 
+// Neon per category (replaces the old orange headings as the grouping cue).
+const NEON: Record<string, string> = {
+  programming: "#39ff14",
+  "ai-ml": "#ff3df2",
+  data: "#00f0ff",
+  frontend: "#fff200",
+  backend: "#ff9d00",
+  systems: "#ff4d6d",
+  tools: "#9d7bff",
+  concept: "#ffffff",
+};
+
+// The baked disc's thin axis is X. Aligned coords: (x, y, z) = (py, -px, pz), so the
+// disc lies flat in the x/z plane and y is its normal. Spin is about y, then a fixed tilt.
 const VERT = `
 precision mediump float;
 attribute vec3 aPos; attribute vec3 aColor;
 uniform float uSpread; uniform float uAngle; uniform vec2 uScale; uniform float uSize;
 varying vec3 vColor;
+const float TC = ${TC.toFixed(6)};
+const float TS = ${TS.toFixed(6)};
 void main() {
+  vec3 a = vec3(aPos.y, -aPos.x, aPos.z);
   float c = cos(uAngle); float s = sin(uAngle);
-  vec3 p = vec3(c * aPos.x + s * aPos.z, aPos.y, -s * aPos.x + c * aPos.z) * uSpread;
-  gl_Position = vec4(p.x * uScale.x, p.y * uScale.y, 0.0, 1.0);
+  vec3 q = vec3(c * a.x + s * a.z, a.y, -s * a.x + c * a.z) * uSpread;
+  float yy = q.y * TC - q.z * TS;
+  gl_Position = vec4(q.x * uScale.x, yy * uScale.y, 0.0, 1.0);
   gl_PointSize = uSize;
   vColor = aColor;
 }`;
@@ -91,60 +111,89 @@ function initGl(canvas: HTMLCanvasElement, mesh: GalaxyMesh): Gl | null {
   };
 }
 
-function drawGl(g: Gl, w: number, h: number, dpr: number, spread: number, angle: number) {
+function drawGl(g: Gl, w: number, h: number, dpr: number, spread: number, angle: number, ux: number, uy: number) {
   const { gl, loc } = g;
   gl.viewport(0, 0, w, h);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1f(loc.spread, spread);
   gl.uniform1f(loc.angle, angle);
-  gl.uniform2f(loc.scale, Math.min(1, h / w), Math.min(1, w / h));
+  gl.uniform2f(loc.scale, ux, uy);
   gl.uniform1f(loc.size, 2.2 * dpr);
   gl.drawArrays(gl.POINTS, 0, g.count);
 }
 
-type LabelInfo = { id: string; label: string; hub: boolean; ring: number; baseAngle: number };
-const labelText = (id: string) => (isHub(id) ? categoryLabels[id.slice(4) as never] : nodeById.get(id)!.label);
-const LABELS: LabelInfo[] = (() => {
-  const hubs = orderedIds.filter(isHub);
-  const rest = orderedIds.filter((id) => !isHub(id));
-  return [
-    ...hubs.map((id, i) => ({ id, label: labelText(id), hub: true, ring: 0, baseAngle: (i / hubs.length) * Math.PI * 2 })),
-    ...rest.map((id, i) => ({ id, label: labelText(id), hub: false, ring: 1, baseAngle: (i / rest.length) * Math.PI * 2 })),
-  ];
-})();
+// Skills only. Category headings are gone from the map (they still exist in the list view).
+const NAV_IDS = orderedIds.filter((id) => !isHub(id));
+const LABELS = NAV_IDS.map((id) => {
+  const n = nodeById.get(id)!;
+  return { id, label: n.label, color: NEON[n.category as string] ?? NEON.concept };
+});
 
-type Anchor = { x: number; y: number; z: number };
+type Anchor = { x: number; y: number; z: number }; // aligned coords (disc flat in x/z)
 
-/** Picks one real model point per label. Hubs get the outermost points (least
- *  occluded, most legible); everything else is spread evenly through the rest.
- *  This is what makes a label "a star": its position IS that point's position. */
-function buildAnchors(mesh: GalaxyMesh): Map<string, Anchor> {
-  const n = mesh.count;
-  const xyz = (i: number): Anchor => ({ x: mesh.pos[i * 3] / 32767, y: mesh.pos[i * 3 + 1] / 32767, z: mesh.pos[i * 3 + 2] / 32767 });
-  const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => {
-    const pa = xyz(a), pb = xyz(b);
-    return (pb.x ** 2 + pb.y ** 2 + pb.z ** 2) - (pa.x ** 2 + pa.y ** 2 + pa.z ** 2); // outermost first
+/** Static ring, used until the model has loaded or if it fails. */
+function ringAnchors(): Map<string, Anchor> {
+  const radii = [0.8, 0.74, 0.68];
+  const m = new Map<string, Anchor>();
+  LABELS.forEach((l, i) => {
+    const a = ((i + 0.5) / LABELS.length) * TWO_PI;
+    const r = radii[i % 3];
+    m.set(l.id, { x: Math.cos(a) * r, y: 0, z: Math.sin(a) * r });
   });
+  return m;
+}
 
-  const hubs = LABELS.filter((l) => l.hub);
-  const rest = LABELS.filter((l) => !l.hub);
+/** Binds every skill to one real star in the OUTER shell of the disc. Labels are spread
+ *  evenly by azimuth, alternating between three outer radii so neighbours don't collide.
+ *  Nothing is placed near the core. */
+function buildAnchors(mesh: GalaxyMesh): { map: Map<string, Anchor>; rFit: number } {
+  const n = mesh.count;
+  const ax = new Float32Array(n), ay = new Float32Array(n), az = new Float32Array(n);
+  const rr = new Float32Array(n), th = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const px = mesh.pos[i * 3] / 32767, py = mesh.pos[i * 3 + 1] / 32767, pz = mesh.pos[i * 3 + 2] / 32767;
+    ax[i] = py; ay[i] = -px; az[i] = pz;
+    rr[i] = Math.hypot(ax[i], az[i]);
+    th[i] = Math.atan2(az[i], ax[i]);
+  }
+  const sorted = Float32Array.from(rr).sort();
+  const pct = (p: number) => sorted[Math.min(n - 1, Math.floor(p * n))];
+  const levels = [pct(0.985), pct(0.95), pct(0.915)];
+
+  const m = LABELS.length;
+  const used = new Set<number>();
   const map = new Map<string, Anchor>();
-  hubs.forEach((l, i) => map.set(l.id, xyz(idx[i])));
-  const remaining = idx.slice(hubs.length);
-  rest.forEach((l, i) => map.set(l.id, xyz(remaining[Math.floor((i / rest.length) * remaining.length)])));
-  return map;
+  LABELS.forEach((l, i) => {
+    const target = -Math.PI + ((i + 0.5) / m) * TWO_PI;
+    const level = levels[i % 3];
+    let win = (Math.PI / m) * 1.5, best = -1;
+    while (best < 0 && win < Math.PI * 2) {
+      let bestScore = Infinity;
+      for (let j = 0; j < n; j++) {
+        if (used.has(j)) continue;
+        let d = th[j] - target;
+        d = Math.atan2(Math.sin(d), Math.cos(d)); // wrap to [-pi, pi]
+        if (Math.abs(d) > win) continue;
+        const score = Math.abs(rr[j] - level) + 0.05 * Math.abs(d);
+        if (score < bestScore) { bestScore = score; best = j; }
+      }
+      win *= 2;
+    }
+    if (best >= 0) {
+      used.add(best);
+      map.set(l.id, { x: ax[best], y: ay[best], z: az[best] });
+    }
+  });
+  return { map, rFit: levels[0] };
 }
 
 type Props = { selected: Focus; onSelect: (f: Focus) => void };
 
 /**
- * Clean-theme skills view: a baked star-field model (public/models/galaxy.bin)
- * expands from a point and revolves slowly around its centre (rotation about Y,
- * so the only on-screen motion is horizontal). Each skill label is bound to one
- * real point and shares its exact transform — one motion, not two. CRT theme is
- * untouched (SkillTerminal). Falls back to a static ellipse if the model fails
- * to load, so the page still works without it.
+ * Clean-theme skills view. The baked galaxy is turned flat, spins about its own axis
+ * (horizontal motion, around the core) and is seen at a fixed tilt. Each skill is bound
+ * to one outer star and shares that star's exact transform: one motion, not two.
  */
 export function SkillMap({ selected, onSelect }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -169,42 +218,37 @@ export function SkillMap({ selected, onSelect }: Props) {
 
     let mesh: GalaxyMesh | null = null, loading = false;
     let gl: Gl | null = null, glFailed = false;
-    let anchors: Map<string, Anchor> | null = null;
+    let anchors = ringAnchors(), rFit = 0.8;
     let raf = 0, running = false, visible = false;
     let last = 0, angle = 0;
     const spreadState = { v: reduce ? 1 : 0 };
-    let cssW = 0, cssH = 0, dpr = 1;
+    let cssW = 0, cssH = 0, dpr = 1, S = 0; // S = pixels per model unit
 
     const placeLabels = () => {
-      const sx = Math.min(1, cssH / cssW), sy = Math.min(1, cssW / cssH);
+      const sp = spreadState.v;
       const c = Math.cos(angle), s = Math.sin(angle);
-      const minDim = Math.min(cssW, cssH);
-      const fallbackRadii = [minDim * 0.24, minDim * 0.42];
-
+      const { nodes } = resolvedRef.current;
+      const on = nodes.size > 0;
       for (const l of LABELS) {
         const el = labelRefs.current.get(l.id);
-        if (!el) continue;
-        let px: number, py: number;
-        const p = anchors?.get(l.id);
-        if (p) {
-          // Bound to a real point in the model: identical rotation, identical motion.
-          const rx = (c * p.x + s * p.z) * spreadState.v;
-          const ry = p.y * spreadState.v; // untouched by a Y-axis rotation -> purely horizontal drift
-          px = rx * sx * (cssW / 2);
-          py = -ry * sy * (cssH / 2);
-        } else {
-          // No model (still loading or failed): simple static ellipse so the page still works.
-          const r = fallbackRadii[l.ring] * spreadState.v;
-          px = Math.cos(l.baseAngle) * r;
-          py = Math.sin(l.baseAngle) * 0.55 * r;
-        }
-        el.style.transform = `translate(-50%,-50%) translate(${px}px, ${py}px)`;
-        el.style.opacity = String(Math.max(0, spreadState.v * 1.2 - 0.2));
+        const a = anchors.get(l.id);
+        if (!el || !a) continue;
+        // Same maths as the vertex shader: spin about y, then tilt about x.
+        const qx = (c * a.x + s * a.z) * sp;
+        const qz = (-s * a.x + c * a.z) * sp;
+        const qy = a.y * sp;
+        const yy = qy * TC - qz * TS;
+        const zz = qy * TS + qz * TC;
+        const depth = Math.min(1, Math.max(0, 0.5 + (0.5 * zz) / rFit));
+        el.style.transform = `translate(-50%,-50%) translate(${qx * S}px, ${-yy * S}px)`;
+        const lit = !on || nodes.has(l.id);
+        el.style.opacity = String(Math.max(0, sp * 1.2 - 0.2) * (0.5 + 0.5 * depth) * (lit ? 1 : 0.25));
+        el.style.zIndex = String(Math.round(depth * 50));
       }
     };
 
     const draw = () => {
-      if (gl) drawGl(gl, canvas.width, canvas.height, dpr, spreadState.v, angle);
+      if (gl && cssW > 0) drawGl(gl, canvas.width, canvas.height, dpr, spreadState.v, angle, (2 * S) / cssW, (2 * S) / cssH);
       placeLabels();
     };
 
@@ -212,7 +256,7 @@ export function SkillMap({ selected, onSelect }: Props) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(50, now - last);
       last = now;
-      if (!reduce) angle += dt * SPIN_SPEED;
+      if (!reduce) angle = (angle + dt * SPIN_SPEED) % TWO_PI; // wrapped: keeps mobile mediump precise
       draw();
     };
     const start = () => {
@@ -227,6 +271,10 @@ export function SkillMap({ selected, onSelect }: Props) {
       cssW = Math.max(1, Math.round(r.width)); cssH = Math.max(1, Math.round(r.height));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = cssW * dpr; canvas.height = cssH * dpr;
+      // Fit the outer ring: room for label text horizontally, tilt-compressed vertically.
+      const sx = (cssW / 2 - 110) / rFit;
+      const sy = (cssH / 2 - 36) / (rFit * TS + 0.08);
+      S = Math.max(80, Math.min(sx, sy));
       draw();
     };
 
@@ -243,7 +291,8 @@ export function SkillMap({ selected, onSelect }: Props) {
         const res = await fetch(MODEL_URL);
         if (!res.ok) throw new Error(`galaxy.bin: HTTP ${res.status}`);
         mesh = parseGalaxy(await res.arrayBuffer());
-        anchors = buildAnchors(mesh);
+        const built = buildAnchors(mesh);
+        if (built.map.size === LABELS.length) { anchors = built.map; rFit = built.rFit; }
         gl = initGl(canvas, mesh);
         if (!gl) glFailed = true;
       } catch (err) {
@@ -275,8 +324,8 @@ export function SkillMap({ selected, onSelect }: Props) {
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
-    const cur = selected?.kind === "node" ? orderedIds.indexOf(selected.id) : -1;
-    const n = orderedIds.length;
+    const cur = selected?.kind === "node" ? NAV_IDS.indexOf(selected.id) : -1;
+    const n = NAV_IDS.length;
     let next: number;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (cur + 1) % n;
     else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = cur <= 0 ? n - 1 : cur - 1;
@@ -285,10 +334,8 @@ export function SkillMap({ selected, onSelect }: Props) {
     else if (e.key === "Escape") { onSelect(null); return; }
     else return;
     e.preventDefault();
-    onSelect({ kind: "node", id: orderedIds[next] });
+    onSelect({ kind: "node", id: NAV_IDS[next] });
   };
-
-  const on = resolved.nodes.size > 0;
 
   return (
     <div
@@ -304,8 +351,8 @@ export function SkillMap({ selected, onSelect }: Props) {
       )}
       <div className="absolute inset-0">
         {LABELS.map((l) => {
-          const lit = !on || resolved.nodes.has(l.id);
           const primary = resolved.primary === l.id;
+          const color = primary ? "#ffffff" : l.color;
           return (
             <button
               key={l.id}
@@ -316,11 +363,13 @@ export function SkillMap({ selected, onSelect }: Props) {
               onFocus={() => setHover(l.id)}
               onBlur={() => setHover(null)}
               onClick={() => onSelect(selected?.kind === "node" && selected.id === l.id ? null : { kind: "node", id: l.id })}
-              className={[
-                "absolute left-1/2 top-1/2 whitespace-nowrap font-mono text-meta transition-colors",
-                l.hub ? "uppercase" : "",
-                primary ? "text-acid" : l.hub ? (lit ? "text-signal" : "text-signal/30") : lit ? "text-paper/90" : "text-paper/25",
-              ].join(" ")}
+              style={{
+                color,
+                textShadow: primary
+                  ? `0 0 4px #fff, 0 0 14px ${l.color}`
+                  : `0 0 6px ${l.color}aa, 0 0 2px #000`,
+              }}
+              className="absolute left-1/2 top-1/2 whitespace-nowrap font-mono text-meta font-semibold"
             >
               {l.label}
             </button>
@@ -335,7 +384,7 @@ export function SkillMap({ selected, onSelect }: Props) {
       <button
         type="button"
         onClick={() => replayRef.current()}
-        className="absolute right-2 top-2 border border-ash bg-ink px-2 py-1 font-mono text-meta uppercase hover:border-acid hover:text-acid"
+        className="absolute right-2 top-2 z-[60] border border-ash bg-ink px-2 py-1 font-mono text-meta uppercase hover:border-acid hover:text-acid"
       >
         ↻ Replay
       </button>
