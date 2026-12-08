@@ -162,3 +162,8 @@ html[data-theme="crt"] h2 { text-shadow: 0 0 12px rgb(var(--c-paper) / 0.35); }
   animation: sunpulse 7s ease-in-out infinite;
 }
 html[data-theme="crt"] .head-glow { display: none; }
+
+/* Glyph background: the WebGL layer reads this element's `color`. White in the normal
+   theme, phosphor green in CRT. CRT scanlines (z-99) and grain (z-100) sit above it. */
+.glyph-bg { color: rgb(255 255 255); }
+html[data-theme="crt"] .glyph-bg { color: rgb(var(--c-phosphor)); }

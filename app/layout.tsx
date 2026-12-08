@@ -7,6 +7,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
 import { contactLinks, profile } from "@/content";
 import { siteUrl } from "@/lib/site";
+import { GlyphBackground } from "@/components/GlyphBackground";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
       </head>
       <body>
+        <GlyphBackground />
         <a
           href="#main"
           className="absolute left-2 top-2 z-[200] -translate-y-20 bg-acid px-3 py-2 font-mono text-meta uppercase text-ink focus:translate-y-0"
