@@ -47,17 +47,6 @@ export default function Home() {
 
         <footer className="mx-auto max-w-7xl px-gutter py-8 font-mono text-meta uppercase text-ash">
           <p>© {new Date().getFullYear()} {profile.name} · Unfinished by design</p>
-          <p className="mt-2 normal-case text-ash/70">
-            {credits.map((c, i) => (
-              <span key={c.title}>
-                {i > 0 ? " · " : ""}
-                &ldquo;{c.title}&rdquo; by{" "}
-                <a href={c.authorUrl} className="underline hover:text-acid">{c.author}</a>, licensed{" "}
-                <a href={c.licenseUrl} className="underline hover:text-acid">{c.license}</a>
-                {c.changes ? ` — ${c.changes}` : ""}
-              </span>
-            ))}
-          </p>
         </footer>
       </main>
     </>
