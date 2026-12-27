@@ -16,6 +16,8 @@ const SystemGraph = dynamic(() => import("./SystemGraph"), { ssr: false });
 
 const GlyphCode = dynamic(() => import("./GlyphCode"), { ssr: false });
 
+const DitherPortrait = dynamic(() => import("./DitherPortrait"), { ssr: false });
+
 const wordStyles = [
   "left-[4%] top-[9%] -rotate-3 text-paper",
   "left-[40%] top-[22%] rotate-2 text-signal",
@@ -98,9 +100,13 @@ export function Opening() {
         <>
           <GlyphCode />
           <SystemGraph />
+          <DitherPortrait
+            clean={{ src: "/hero-city-retro.jpg", anchorY: 0.5 }}
+            crt={{ src: "/hero-city-nyc.jpg", anchorY: 0.4 }}
+            className="pointer-events-none absolute inset-0 z-[1] opacity-55"
+          />
         </>
       ) : null}
-
       <div aria-hidden="true" className="intro-words pointer-events-none absolute inset-0 select-none">
         {profile.openingWords.map((w, i) => (
           <div
