@@ -5,7 +5,7 @@ export type HeadMesh = {
   nor: Float32Array; // xyz
   uv: Float32Array;  // uv in [0, 1], glTF convention (origin top-left)
   lum: Float32Array; // 0..1 brightness of the texture at each vertex
-  idx: Uint16Array;  // 3 per triangle
+  idx: Uint16Array | Uint32Array;  // 3 per triangle
 };
 
 /** Shared by the WebGL and ASCII renderers so both are lit and framed the same way. */
