@@ -1,4 +1,5 @@
 "use client";
+import { ParticleText } from "@/components/ParticleText";
 import { useLayoutEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { DitherBand } from "@/components/DitherBand";
@@ -21,10 +22,6 @@ export function SectionShell({ id, index, title, kicker, children }: Props) {
         scaleY: 1, ease: "none", transformOrigin: "top",
         scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: true },
       });
-      gsap.fromTo(".title-inner", { yPercent: 110 }, {
-        yPercent: 0, duration: 0.9, ease: "expo.out",
-        scrollTrigger: { trigger: el, start: "top 70%", once: true },
-      });
       gsap.fromTo(".reveal", { autoAlpha: 0, y: 24 }, {
         autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power3.out",
         scrollTrigger: { trigger: el, start: "top 60%", once: true },
@@ -40,9 +37,7 @@ export function SectionShell({ id, index, title, kicker, children }: Props) {
       <div aria-hidden="true" className="absolute left-gutter top-24 size-2.5 -translate-x-[4.5px] bg-signal" />
       <div className="mx-auto max-w-7xl px-gutter pb-28 pt-36">
         <p className="label">{index} / {kicker}</p>
-        <h2 id={`${id}-title`} className="mt-2 overflow-hidden pb-2 font-grotesk text-display font-black uppercase">
-          <span className="title-inner text-dots block">{title}</span>
-        </h2>
+        <ParticleText as="h2" id={`${id}-title`} text={title} className="mt-2 pb-2 font-grotesk text-display font-black uppercase" />
         <div className="mt-12">{children}</div>
       </div>
     </section>

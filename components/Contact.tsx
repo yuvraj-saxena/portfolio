@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DotScene } from "@/components/DotScene";
+import { ParticleText } from "@/components/ParticleText";
 import { contact, contactLinks } from "@/content";
 
 export function Contact() {
@@ -20,7 +21,7 @@ export function Contact() {
   return (
     <div className="grid items-start gap-10 md:grid-cols-12">
       <div className="md:col-span-7">
-        <p className="reveal max-w-4xl font-grotesk text-display font-black uppercase">{contact.headline}</p>
+        <div className="reveal"><ParticleText text={contact.headline} className="max-w-4xl font-grotesk text-display font-black uppercase" /></div>
         <p className="reveal mt-6 max-w-xl text-lg text-paper/80">{contact.copy}</p>
 
         <div className="reveal mt-8 flex flex-wrap items-center gap-3 font-mono text-meta uppercase">

@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { profile } from "@/content";
+import { ParticleText } from "@/components/ParticleText";
 
 const KEY = "intro-seen";
 const seen = () => {
@@ -55,7 +56,7 @@ export function Opening() {
     }
     const r = gsap.utils.random;
     const ctx = gsap.context(() => {
-      gsap.set(".name-letter, .intro-final, .intro-word .ch", { autoAlpha: 0 });
+      gsap.set(".intro-final, .intro-word .ch", { autoAlpha: 0 });
       el.dataset.intro = "running";
 
       const tl = gsap.timeline({
@@ -76,11 +77,6 @@ export function Opening() {
         autoAlpha: 0, duration: 0.5, ease: "power2.in",
         stagger: { each: 0.004, from: "random" },
       }, 1.9);
-      // UNDERSTAND: the name assembles from the debris.
-      tl.fromTo(".name-letter",
-        { autoAlpha: 0, x: () => r(-220, 220), y: () => r(-160, 160), rotate: () => r(-40, 40) },
-        { autoAlpha: 1, x: 0, y: 0, rotate: 0, duration: 0.6, ease: "expo.out", stagger: 0.035 },
-        2.1);
       tl.fromTo(".intro-final", { autoAlpha: 0, y: 18 },
         { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.1 }, 2.6);
       tlRef.current = tl;
@@ -122,8 +118,10 @@ export function Opening() {
         <p className="intro-final label">KIIT · B.Tech CSE · {profile.graduation} · {profile.location}</p>
         <h1 id="hero-title" className="mt-3 font-grotesk text-mega font-black uppercase">
           <span className="sr-only">{profile.name}</span>
-          <span aria-hidden="true" className="block">{letters("YUVRAJ", "name-letter")}</span>
-          <span aria-hidden="true" className="block text-outline">{letters("SAXENA", "name-letter")}</span>
+          <span aria-hidden="true" className={`intro-name block ${playing ? "opacity-0" : ""}`}>
+            <ParticleText as="span" text="YUVRAJ" start={!playing} className="block" />
+            <ParticleText as="span" text="SAXENA" start={!playing} outline className="block" />
+          </span>
         </h1>
         <p className="intro-final mt-8 max-w-2xl font-serif text-[clamp(1.5rem,3vw,2.25rem)] italic leading-tight">
           {profile.tagline}

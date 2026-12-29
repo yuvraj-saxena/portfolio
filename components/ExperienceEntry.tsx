@@ -1,3 +1,4 @@
+import { ParticleText } from "@/components/ParticleText";
 import { experience } from "@/content";
 
 // From the supplied figures: 1.9 MB to 275 KB.
@@ -10,7 +11,7 @@ export function ExperienceEntry() {
     <article className="reveal grid gap-8 border border-graphite bg-charcoal p-6 md:grid-cols-12 md:p-8">
       <div className="md:col-span-7">
         <p className="label">Experience / {e.period}</p>
-        <h3 className="mt-2 font-grotesk text-3xl font-black uppercase md:text-5xl">{e.org}</h3>
+        <ParticleText as="h3" text={e.org} className="mt-2 font-grotesk text-3xl font-black uppercase md:text-5xl" />
         <p className="mt-1 font-mono text-meta uppercase text-signal">{e.role}</p>
         <p className="mt-4 max-w-2xl text-paper/80">{e.summary}</p>
         <ol className="mt-6 space-y-2 text-sm text-paper/80">

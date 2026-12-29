@@ -1,4 +1,5 @@
 "use client";
+import { ParticleText } from "@/components/ParticleText";
 import { useId, useState } from "react";
 import { Placeholder } from "@/components/Placeholder";
 import type { Project } from "@/content";
@@ -14,7 +15,7 @@ export function CaseRow({ project: p, visual, demo, demoTitle }: Props) {
       <li id={`project-${p.id}`} className="reveal grid scroll-mt-16 gap-6 py-10 md:grid-cols-12">
       <p className="font-grotesk text-7xl font-black text-oxblood md:col-span-1">{p.index}</p>
       <div className="md:col-span-6">
-        <h3 className="font-grotesk text-3xl font-black uppercase md:text-4xl">{p.title}</h3>
+        <ParticleText as="h3" text={p.title} className="font-grotesk text-3xl font-black uppercase md:text-4xl" />
         <p className="label mt-1">{p.category}</p>
         <p className="mt-4 text-paper/80">{p.summary}</p>
         <ul className="mt-4 flex flex-wrap gap-2 font-mono text-meta uppercase">
@@ -39,7 +40,7 @@ export function CaseRow({ project: p, visual, demo, demoTitle }: Props) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="label">{p.index} / {p.category}</p>
-              <h3 id={titleId} className="mt-1 font-grotesk text-3xl font-black uppercase md:text-5xl">{p.title}</h3>
+              <ParticleText as="h3" id={titleId} text={p.title} className="mt-1 font-grotesk text-3xl font-black uppercase md:text-5xl" />
             </div>
             <button
               type="button"
