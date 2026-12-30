@@ -37,7 +37,7 @@ export default function Home() {
           </div>
         </SectionShell>
 
-        <SectionShell id="archive" index="04" kicker="Beyond the code" title="The Archive">
+        <SectionShell id="archive" index="04" kicker="Beyond the code" title="Idols And Interests">
           <Archive />
         </SectionShell>
 
